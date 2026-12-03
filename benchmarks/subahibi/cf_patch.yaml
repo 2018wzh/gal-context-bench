@@ -1,0 +1,126 @@
+suite_id: subahibi
+patches:
+  - patch_id: SUB_CF_01
+    depth_bucket: "0-20%"
+    description: "篡改第一章由岐随手抓起的薯片赏味期限『1999年7月20日』为『2001年8月14日』"
+    original_fact: "1999年7月20日"
+    counterfactual_fact: "2001年8月14日"
+    target_anchors: ["[SUB:CH1_DTRH1:S007:L212]"]
+    replacements:
+      - pattern: "1999年7月20日"
+        replacement: "2001年8月14日"
+        min_hits: 1
+    forbidden_residual_patterns: ["1999年7月20日"]
+
+  - patch_id: SUB_CF_02
+    depth_bucket: "0-20%"
+    description: "篡改美羽向由岐推荐的望远镜种类『屈折望遠鏡』为『反射望遠鏡』"
+    original_fact: "屈折望遠鏡"
+    counterfactual_fact: "反射望遠鏡"
+    target_anchors: ["[SUB:CH1_DTRH1:S006:L134]"]
+    replacements:
+      - pattern: "屈折望遠鏡"
+        replacement: "反射望遠鏡"
+        min_hits: 1
+    forbidden_residual_patterns: ["屈折望遠鏡"]
+
+  - patch_id: SUB_CF_03
+    depth_bucket: "20-40%"
+    description: "篡改第二章中通往 C 栋屋顶的必经房间『美術室の用具室』为『音楽準備室』"
+    original_fact: "美術室の用具室"
+    counterfactual_fact: "音楽準備室"
+    target_anchors: ["[SUB:CH2_DTRH2:S032:L295]"]
+    scope_routes: ["CH2_DTRH2"]
+    replacements:
+      - pattern: "美術室の用具室"
+        replacement: "音楽準備室"
+        min_hits: 1
+    forbidden_residual_patterns: ["美術室の用具室"]
+
+  - patch_id: SUB_CF_04
+    depth_bucket: "20-40%"
+    description: "篡改卓司在掲示板 444 楼指令中的位移方向与距离『左に5メートル』为『右に12メートル』"
+    original_fact: "左に5メートル"
+    counterfactual_fact: "右に12メートル"
+    target_anchors: ["[SUB:CH2_DTRH2:S033:L1559]"]
+    scope_routes: ["CH2_DTRH2"]
+    replacements:
+      - pattern: "向かって左に5メートル"
+        replacement: "向かって右に12メートル"
+        min_hits: 1
+    forbidden_residual_patterns: ["向かって左に5メートル"]
+
+  - patch_id: SUB_CF_05
+    depth_bucket: "40-60%"
+    description: "篡改第三章希実香出于好奇去翻阅卓司推荐书的场所『図書館』为『駅前の古書店』"
+    original_fact: "図書館"
+    counterfactual_fact: "駅前の古書店"
+    target_anchors: ["[SUB:CH3_INVENT:S052:L101]"]
+    scope_routes: ["CH3_INVENT"]
+    replacements:
+      - pattern: "図書館でパラパラ"
+        replacement: "駅前の古書店でパラパラ"
+        min_hits: 1
+    forbidden_residual_patterns: ["図書館でパラパラ"]
+
+  - patch_id: SUB_CF_06
+    depth_bucket: "40-60%"
+    description: "篡改第三章幻听『神様』所称的记录本『おしゃれ手帳』为『秘密の備忘録』"
+    original_fact: "おしゃれ手帳"
+    counterfactual_fact: "秘密の備忘録"
+    target_anchors: ["[SUB:CH3_INVENT:S053:L157]"]
+    scope_routes: ["CH3_INVENT"]
+    replacements:
+      - pattern: "おしゃれ手帳"
+        replacement: "秘密の備忘録"
+        min_hits: 1
+    forbidden_residual_patterns: ["おしゃれ手帳"]
+
+  - patch_id: SUB_CF_07
+    depth_bucket: "60-80%"
+    description: "篡改第四章羽咲叮嘱皆守不要在外面吃的食物『カップラーメン』为『コンビニ弁当』"
+    original_fact: "カップラーメン"
+    counterfactual_fact: "コンビニ弁当"
+    target_anchors: ["[SUB:CH4_INSECT:S063:L094]"]
+    scope_routes: ["CH4_INSECT"]
+    replacements:
+      - pattern: "カップラーメンとか食べてきたら"
+        replacement: "コンビニ弁当とか食べてきたら"
+        min_hits: 1
+    forbidden_residual_patterns: ["カップラーメンとか食べてきたら"]
+
+  - patch_id: SUB_CF_08
+    depth_bucket: "60-80%"
+    description: "将皆守常去的站前咖啡店名『ぷらんたんコーヒー』全局篡改为『ルミエール珈琲』"
+    original_fact: "ぷらんたんコーヒー"
+    counterfactual_fact: "ルミエール珈琲"
+    target_anchors: ["[SUB:CH4_INSECT:S064:L243]"]
+    replacements:
+      - pattern: "ぷらんたんコーヒー"
+        replacement: "ルミエール珈琲"
+        min_hits: 1
+    forbidden_residual_patterns: ["ぷらんたんコーヒー"]
+
+  - patch_id: SUB_CF_09
+    depth_bucket: "80-100%"
+    description: "将第六/七章中传说亡灵聚集的神社名『佐奈伎神社』全局篡改为『白鷺神社』"
+    original_fact: "佐奈伎神社"
+    counterfactual_fact: "白鷺神社"
+    target_anchors: ["[SUB:CH6_DREAMED:S079:L384]"]
+    replacements:
+      - pattern: "佐奈伎神社"
+        replacement: "白鷺神社"
+        min_hits: 1
+    forbidden_residual_patterns: ["佐奈伎神社"]
+
+  - patch_id: SUB_CF_10
+    depth_bucket: "80-100%"
+    description: "将维特根斯坦名著译名『論理哲学論考』全局篡改为『言語と世界の諸命題』"
+    original_fact: "論理哲学論考"
+    counterfactual_fact: "言語と世界の諸命題"
+    target_anchors: ["[SUB:CH7_JABBER2:S087:L004]"]
+    replacements:
+      - pattern: "論理哲学論考"
+        replacement: "言語と世界の諸命題"
+        min_hits: 3
+    forbidden_residual_patterns: ["論理哲学論考"]

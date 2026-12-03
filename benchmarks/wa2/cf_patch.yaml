@@ -1,0 +1,132 @@
+suite_id: wa2
+patches:
+  - patch_id: WA2_CF_01
+    depth_bucket: "0-20%"
+    description: "将『峰城』大学及附属高中名全局篡改为『桜城』"
+    original_fact: "峰城"
+    counterfactual_fact: "桜城"
+    target_anchors: ["[WA2:IC:S002:L048]"]
+    replacements:
+      - pattern: "峰城"
+        replacement: "桜城"
+        min_hits: 150
+    forbidden_residual_patterns: ["峰城"]
+
+  - patch_id: WA2_CF_02
+    depth_bucket: "0-20%"
+    description: "将春希兼职与入职的出版社名『開桜社/開桜グラフ』全局篡改为『白樺社/白樺グラフ』"
+    original_fact: "開桜社 / 開桜グラフ"
+    counterfactual_fact: "白樺社 / 白樺グラフ"
+    target_anchors: ["[WA2:CC_COMMON:S031:L194]"]
+    replacements:
+      - pattern: "開桜社"
+        replacement: "白樺社"
+        min_hits: 50
+      - pattern: "開桜グラフ"
+        replacement: "白樺グラフ"
+        min_hits: 1
+    forbidden_residual_patterns: ["開桜社", "開桜グラフ"]
+
+  - patch_id: WA2_CF_03
+    depth_bucket: "20-40%"
+    description: "将法国圣诞重逢城市『ストラスブール』全局篡改为『リヨン』"
+    original_fact: "ストラスブール"
+    counterfactual_fact: "リヨン"
+    target_anchors: ["[WA2:CC_COMMON:S063:L022]", "[WA2:EXTRA:S171:L106]"]
+    replacements:
+      - pattern: "ストラスブール"
+        replacement: "リヨン"
+        min_hits: 20
+    forbidden_residual_patterns: ["ストラスブール"]
+
+  - patch_id: WA2_CF_04
+    depth_bucket: "20-40%"
+    description: "篡改麻理线中春希带孝宏参观校园时提到图书馆所在的楼号『４号館』为『７号館』"
+    original_fact: "４号館"
+    counterfactual_fact: "７号館"
+    target_anchors: ["[WA2:CC_MARI:S070:L001]"]
+    scope_routes: ["CC_MARI"]
+    replacements:
+      - pattern: "向かいの４号館にある図書館"
+        replacement: "向かいの７号館にある図書館"
+        min_hits: 1
+    forbidden_residual_patterns: ["向かいの４号館にある図書館"]
+
+  - patch_id: WA2_CF_05
+    depth_bucket: "40-60%"
+    description: "篡改麻理线武也玩笑点菜『満漢全席』为『懐石料理』及春希囤货『買い置きのラーメン』为『買い置きのうどん』"
+    original_fact: "満漢全席 / 買い置きのラーメン"
+    counterfactual_fact: "懐石料理 / 買い置きのうどん"
+    target_anchors: ["[WA2:CC_MARI:S078:L178]", "[WA2:CC_MARI:S078:L179]"]
+    scope_routes: ["CC_MARI"]
+    replacements:
+      - pattern: "満漢全席"
+        replacement: "懐石料理"
+        min_hits: 1
+      - pattern: "買い置きのラーメン"
+        replacement: "買い置きのうどん"
+        min_hits: 1
+    forbidden_residual_patterns: ["満漢全席", "買い置きのラーメン"]
+
+  - patch_id: WA2_CF_06
+    depth_bucket: "40-60%"
+    description: "篡改 CC 雪菜线中上原评价清理部室所需时间『一日はかかりそう』为『三日はかかりそう』"
+    original_fact: "一日"
+    counterfactual_fact: "三日"
+    target_anchors: ["[WA2:CC_SETSUNA:S096:L019]"]
+    scope_routes: ["CC_SETSUNA"]
+    replacements:
+      - pattern: "片づけるのに一日はかかりそう"
+        replacement: "片づけるのに三日はかかりそう"
+        min_hits: 1
+    forbidden_residual_patterns: ["片づけるのに一日はかかりそう"]
+
+  - patch_id: WA2_CF_07
+    depth_bucket: "60-80%"
+    description: "篡改 CODA 曜子勉强自己吃下的菜品『ビーフカレー』与甜点『パフェ』为『ハヤシライス』与『アップルパイ』"
+    original_fact: "ビーフカレー / パフェ"
+    counterfactual_fact: "ハヤシライス / アップルパイ"
+    target_anchors: ["[WA2:CODA_COMMON:S139:L040]"]
+    scope_routes: ["CODA_COMMON"]
+    replacements:
+      - pattern: "ビーフカレーを平らげ、食後の紅茶を一気に流し込み、パフェを"
+        replacement: "ハヤシライスを平らげ、食後の紅茶を一気に流し込み、アップルパイを"
+        min_hits: 1
+    forbidden_residual_patterns: ["ビーフカレーを平らげ"]
+
+  - patch_id: WA2_CF_08
+    depth_bucket: "60-80%"
+    description: "篡改春希去年提前办理护照时麻理所给的理由『海外出張』为『国際取材』"
+    original_fact: "海外出張"
+    counterfactual_fact: "国際取材"
+    target_anchors: ["[WA2:EXTRA:S115:L043]"]
+    scope_routes: ["EXTRA"]
+    replacements:
+      - pattern: "バイトでも海外出張があるかも"
+        replacement: "バイトでも国際取材があるかも"
+        min_hits: 1
+    forbidden_residual_patterns: ["バイトでも海外出張があるかも"]
+
+  - patch_id: WA2_CF_09
+    depth_bucket: "80-100%"
+    description: "将冬马母女移居欧洲后的城市『ウィーン』全局篡改为『プラハ』"
+    original_fact: "ウィーン"
+    counterfactual_fact: "プラハ"
+    target_anchors: ["[WA2:IC:S014:L079]", "[WA2:EXTRA:S172:L040]"]
+    replacements:
+      - pattern: "ウィーン"
+        replacement: "プラハ"
+        min_hits: 40
+    forbidden_residual_patterns: ["ウィーン"]
+
+  - patch_id: WA2_CF_10
+    depth_bucket: "80-100%"
+    description: "将核心代表曲『届かない恋』全局篡改为『凍てつく恋』"
+    original_fact: "届かない恋"
+    counterfactual_fact: "凍てつく恋"
+    target_anchors: ["[WA2:CODA_SETSUNA:S161:L486]"]
+    replacements:
+      - pattern: "届かない恋"
+        replacement: "凍てつく恋"
+        min_hits: 10
+    forbidden_residual_patterns: ["届かない恋"]

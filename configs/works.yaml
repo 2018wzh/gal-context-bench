@@ -1,0 +1,123 @@
+# Gal-Context-Bench v1.0 Work & Suite Registry
+# All game paths are accessed strictly READ-ONLY.
+
+works:
+  mahoyo:
+    title_zh: "魔法使之夜"
+    title_ja: "魔法使いの夜"
+    work_code: "MHY"
+    tier: "L1"
+    regime: ["A"]
+    engine: "hunex_hfa"
+    game_dir: 'E:\Games\SteamLibrary\steamapps\common\WITCH ON THE HOLY NIGHT'
+    is_all_ages: true
+    expected_tokens_range: [550000, 850000]
+    options:
+      text_hfa: "data00200.hfa"
+      text_entry: "script_text_ja.ctd"
+      script_hfas:
+        - "data01100.hfa"
+        - "data01200.hfa"
+        - "data01300.hfa"
+
+  subahibi:
+    title_zh: "美好的每一天（素晴日）"
+    title_ja: "素晴らしき日々 ～不連続存在～"
+    work_code: "SUB"
+    tier: "L2"
+    regime: ["A", "B"]
+    engine: "bgi_arc"
+    game_dir: 'E:\Games\素晴らしき日々15th'
+    is_all_ages: false
+    expected_tokens_range: [1000000, 1600000]
+    options:
+      arc_glob: "data01*.arc"
+      exclude_arcs: ["data01000.arc", "data01999.arc"]
+
+  wa2:
+    title_zh: "白色相簿2（IC + CC + CODA）"
+    title_ja: "WHITE ALBUM2"
+    work_code: "WA2"
+    tier: "L3"
+    regime: ["B"]
+    engine: "leaf_kcap"
+    game_dir: 'E:\Games\WHITE ALBUM2'
+    is_all_ages: false
+    expected_tokens_range: [1500000, 2600000]
+    options:
+      pak_file: "script.pak"
+
+  sakura_no_uta:
+    title_zh: "樱之诗（10周年版正篇）"
+    title_ja: "サクラノ詩 -櫻の森の上を舞う-"
+    work_code: "SNU"
+    tier: "L2"
+    regime: ["A", "B"]
+    engine: "artemis_pfs"
+    game_dir: 'E:\Games\サクラノ詩10th'
+    is_all_ages: false
+    expected_tokens_range: [1300000, 2200000]
+    options:
+      pfs_files:
+        - "sakuranouta10th.pfs"
+      include_bonus_500: false
+
+  sakura_no_toki:
+    title_zh: "樱之刻"
+    title_ja: "サクラノ刻 -櫻の森の下を歩む-"
+    work_code: "SNT"
+    tier: "L4"
+    regime: ["B"]
+    engine: "artemis_pfs"
+    game_dir: 'E:\Games\樱之刻 -漫步于樱花之森下-'
+    is_all_ages: false
+    expected_tokens_range: [1200000, 2000000]
+    options:
+      pfs_files:
+        - "sakuranotoki.pfs"
+        - "sakuranotoki.pfs.010"
+
+suites:
+  mahoyo:
+    title: "《魔法使之夜》L1 基准窗（赛制 A）"
+    works: ["mahoyo"]
+    regime: "A"
+    question_quota:
+      T1_exact_retrieval: 10
+      T2_state_isolation: 10
+      T3_long_range_foreshadowing: 8
+      T4_counterfactual_faithfulness: 10
+      T5_context_localization: 12
+
+  subahibi:
+    title: "《素晴日 15th》L2 反 RAG 与不可靠叙述者组"
+    works: ["subahibi"]
+    regime: "B"
+    question_quota:
+      T1_exact_retrieval: 10
+      T2_state_isolation: 10
+      T3_long_range_foreshadowing: 8
+      T4_counterfactual_faithfulness: 10
+      T5_context_localization: 12
+
+  wa2:
+    title: "《白色相簿2（IC+CC+CODA）》L3 高污染抗背题校准组"
+    works: ["wa2"]
+    regime: "B"
+    question_quota:
+      T1_exact_retrieval: 10
+      T2_state_isolation: 10
+      T3_long_range_foreshadowing: 8
+      T4_counterfactual_faithfulness: 10
+      T5_context_localization: 12
+
+  sakura_duology:
+    title: "《樱之诗 10th + 樱之刻》L4 极限满载纯净联测组（4M 专测）"
+    works: ["sakura_no_uta", "sakura_no_toki"]
+    regime: "B"
+    question_quota:
+      T1_exact_retrieval: 10
+      T2_state_isolation: 10
+      T3_long_range_foreshadowing: 8
+      T4_counterfactual_faithfulness: 10
+      T5_context_localization: 12

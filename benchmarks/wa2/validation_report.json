@@ -1,0 +1,23 @@
+{
+  "suite_id": "wa2",
+  "total_questions": 50,
+  "passed": true,
+  "track_counts": {
+    "T1_exact_retrieval": 10,
+    "T2_state_isolation": 10,
+    "T3_long_range_foreshadowing": 8,
+    "T4_counterfactual_faithfulness": 10,
+    "T5_context_localization": 12
+  },
+  "bucket_counts": {
+    "0-20%": 17,
+    "20-40%": 9,
+    "40-60%": 7,
+    "60-80%": 9,
+    "80-100%": 8
+  },
+  "error_count": 0,
+  "warning_count": 0,
+  "errors": [],
+  "warnings": []
+}

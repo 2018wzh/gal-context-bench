@@ -1,0 +1,142 @@
+suite_id: mahoyo
+patches:
+  - patch_id: MHY_CF_01
+    depth_bucket: "0-20%"
+    description: "将主舞台私立高中校名『三咲高校/三咲高』全局篡改为『白咲高校/白咲高』"
+    original_fact: "三咲高校"
+    counterfactual_fact: "白咲高校"
+    target_anchors: ["[MHY:CH01:S005:L028]"]
+    replacements:
+      - pattern: "三咲高校"
+        replacement: "白咲高校"
+        min_hits: 15
+      - pattern: "三咲高"
+        replacement: "白咲高"
+        min_hits: 1
+    forbidden_residual_patterns: ["三咲高"]
+
+  - patch_id: MHY_CF_02
+    depth_bucket: "0-20%"
+    description: "篡改草十郎向学校报备的商店街两份兼职与社木站前秘密兼职"
+    original_fact: "中華飯店と鮮魚店 / パチンコ店"
+    counterfactual_fact: "蕎麦屋と青果店 / 雀荘"
+    target_anchors: ["[MHY:CH02:S011:L002]", "[MHY:CH02:S011:L004]"]
+    scope_routes: ["CH02"]
+    replacements:
+      - pattern: "中華飯店と鮮魚店"
+        replacement: "蕎麦屋と青果店"
+        min_hits: 1
+      - pattern: "パチンコ店"
+        replacement: "雀荘"
+        min_hits: 1
+    forbidden_residual_patterns: ["中華飯店と鮮魚店", "パチンコ店"]
+
+  - patch_id: MHY_CF_03
+    depth_bucket: "20-40%"
+    description: "将有珠三大童话使魔之一『フラットスナーク』全局篡改为『グラススナーク』"
+    original_fact: "フラットスナーク"
+    counterfactual_fact: "グラススナーク"
+    target_anchors: ["[MHY:CH10:S050:L076]"]
+    replacements:
+      - pattern: "フラットスナーク"
+        replacement: "グラススナーク"
+        min_hits: 20
+    forbidden_residual_patterns: ["フラットスナーク"]
+
+  - patch_id: MHY_CF_04
+    depth_bucket: "20-40%"
+    description: "将『合田教会』全局篡改为『白河教会』"
+    original_fact: "合田教会"
+    counterfactual_fact: "白河教会"
+    target_anchors: ["[MHY:CH11:S058:L009]"]
+    replacements:
+      - pattern: "合田教会"
+        replacement: "白河教会"
+        min_hits: 2
+    forbidden_residual_patterns: ["合田教会"]
+
+  - patch_id: MHY_CF_05
+    depth_bucket: "40-60%"
+    description: "篡改木乃美吐槽草十郎此前疑惑的日薪金额『四千円』为『六千五百円』"
+    original_fact: "四千円"
+    counterfactual_fact: "六千五百円"
+    target_anchors: ["[MHY:MAIN:S093:L049]"]
+    scope_routes: ["MAIN"]
+    replacements:
+      - pattern: "四千円っぽっちの日当"
+        replacement: "六千五百円っぽっちの日当"
+        min_hits: 1
+    forbidden_residual_patterns: ["四千円っぽっちの日当"]
+
+  - patch_id: MHY_CF_06
+    depth_bucket: "40-60%"
+    description: "将童话怪物『テムズトロル』全局篡改为『セヴァーントロル』"
+    original_fact: "テムズトロル"
+    counterfactual_fact: "セヴァーントロル"
+    target_anchors: ["[MHY:MAIN:S095:L193]"]
+    replacements:
+      - pattern: "テムズトロル"
+        replacement: "セヴァーントロル"
+        min_hits: 1
+    forbidden_residual_patterns: ["テムズトロル"]
+
+  - patch_id: MHY_CF_07
+    depth_bucket: "60-80%"
+    description: "篡改游乐园开园年份『１９８１年』为『１９７８年』及占地面积『三十五万㎡』为『四十八万㎡』"
+    original_fact: "１９８１年 / 三十五万㎡"
+    counterfactual_fact: "１９７８年 / 四十八万㎡"
+    target_anchors: ["[MHY:MAIN:S097:L030]", "[MHY:MAIN:S097:L032]"]
+    scope_routes: ["MAIN"]
+    replacements:
+      - pattern: "こうして運命の１９８１年。"
+        replacement: "こうして運命の１９７８年。"
+        min_hits: 1
+      - pattern: "敷地面積三十五万㎡。"
+        replacement: "敷地面積四十八万㎡。"
+        min_hits: 1
+    forbidden_residual_patterns: ["運命の１９８１年", "敷地面積三十五万㎡"]
+
+  - patch_id: MHY_CF_08
+    depth_bucket: "60-80%"
+    description: "篡改番外对话中想买的歌手 CD（デヴィッドボウイ→プリンス）与卡带翻录费用（５００円→３８０円）"
+    original_fact: "デヴィッドボウイ / ５００円"
+    counterfactual_fact: "プリンス / ３８０円"
+    target_anchors: ["[MHY:CH08:S126:L063]", "[MHY:CH08:S126:L065]"]
+    scope_routes: ["CH08"]
+    replacements:
+      - pattern: "デヴィッドボウイ"
+        replacement: "プリンス"
+        min_hits: 1
+      - pattern: "５００円で済む"
+        replacement: "３８０円で済む"
+        min_hits: 1
+    forbidden_residual_patterns: ["デヴィッドボウイ", "５００円で済む"]
+
+  - patch_id: MHY_CF_09
+    depth_bucket: "80-100%"
+    description: "篡改草十郎随身余额『五百円』为『三百二十円』及有珠所点外卖『オムライス』为『ビーフシチュー』"
+    original_fact: "五百円 / オムライス"
+    counterfactual_fact: "三百二十円 / ビーフシチュー"
+    target_anchors: ["[MHY:MAIN:S127:L1077]", "[MHY:MAIN:S127:L1103]"]
+    scope_routes: ["MAIN"]
+    replacements:
+      - pattern: "そもそも五百円しか持ち合わせがない"
+        replacement: "そもそも三百二十円しか持ち合わせがない"
+        min_hits: 1
+      - pattern: "お気に入りの洋食店のオムライスと"
+        replacement: "お気に入りの洋食店のビーフシチューと"
+        min_hits: 1
+    forbidden_residual_patterns: ["五百円しか持ち合わせがない", "洋食店のオムライスと"]
+
+  - patch_id: MHY_CF_10
+    depth_bucket: "80-100%"
+    description: "将《谁杀了知更鸟》开篇派对中说出禁句的『山城先生』篡改为『高柳先生』"
+    original_fact: "山城先生"
+    counterfactual_fact: "高柳先生"
+    target_anchors: ["[MHY:EXTRA_WIK:S193:L095]"]
+    scope_routes: ["EXTRA_WIK"]
+    replacements:
+      - pattern: "山城先生"
+        replacement: "高柳先生"
+        min_hits: 1
+    forbidden_residual_patterns: ["山城先生"]

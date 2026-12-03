@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+
+# Copyrighted unpacked full scripts & generated corpora
+datasets/
+
+# Raw API evaluation runs & caches
+runs/
+.cache/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/

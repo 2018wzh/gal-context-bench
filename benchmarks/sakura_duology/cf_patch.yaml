@@ -1,0 +1,152 @@
+suite_id: sakura_duology
+patches:
+  - patch_id: SAK_CF_01
+    depth_bucket: "0-20%"
+    description: "篡改樱之诗序章中雫做的灾难料理『煮込みうどん』为『味噌煮込みそば』及厕所夸张乘坐率『５３００００％/５３万』为『８７００００％/８７万』"
+    original_fact: "煮込みうどん / ５３００００％"
+    counterfactual_fact: "味噌煮込みそば / ８７００００％"
+    target_anchors: ["[SNU:CH00_OP:S008:L222]", "[SNU:CH00_OP:S008:L223]"]
+    scope_work_codes: ["SNU"]
+    scope_routes: ["CH00_OP"]
+    replacements:
+      - pattern: "煮込みうどん"
+        replacement: "味噌煮込みそば"
+        min_hits: 1
+      - pattern: "５３００００％"
+        replacement: "８７００００％"
+        min_hits: 1
+      - pattern: "５３万"
+        replacement: "８７万"
+        min_hits: 1
+    forbidden_residual_patterns: ["煮込みうどん", "５３００００％", "５３万"]
+
+  - patch_id: SAK_CF_02
+    depth_bucket: "0-20%"
+    description: "篡改樱之诗第一章中说明『オランピア』真迹馆藏地的『オルセー美術館/オルセーの真作』为『ルーヴル美術館/ルーヴルの真作』"
+    original_fact: "オルセー美術館"
+    counterfactual_fact: "ルーヴル美術館"
+    target_anchors: ["[SNU:CH01_FRUHLING:S012:L083]"]
+    scope_work_codes: ["SNU"]
+    scope_routes: ["CH01_FRUHLING"]
+    replacements:
+      - pattern: "オルセー美術館"
+        replacement: "ルーヴル美術館"
+        min_hits: 1
+      - pattern: "オルセーの真作"
+        replacement: "ルーヴルの真作"
+        min_hits: 1
+    forbidden_residual_patterns: ["オルセー美術館", "オルセーの真作"]
+
+  - patch_id: SAK_CF_03
+    depth_bucket: "20-40%"
+    description: "篡改樱之诗第三章中自称的国籍与血统『イタリア人/アラビア系』为『スペイン人/北欧系』"
+    original_fact: "イタリア人 / アラビア系"
+    counterfactual_fact: "スペイン人 / 北欧系"
+    target_anchors: ["[SNU:CH03_ANDOE:S111:L270]", "[SNU:CH03_ANDOE:S111:L271]"]
+    scope_work_codes: ["SNU"]
+    scope_routes: ["CH03_ANDOE"]
+    replacements:
+      - pattern: "イタリア人です。アラビア系ですが"
+        replacement: "スペイン人です。北欧系ですが"
+        min_hits: 1
+      - pattern: "イタリア人？　アラビア系の？"
+        replacement: "スペイン人？　北欧系の？"
+        min_hits: 1
+    forbidden_residual_patterns: ["イタリア人です。アラビア系", "アラビア系の？"]
+
+  - patch_id: SAK_CF_04
+    depth_bucket: "20-40%"
+    description: "篡改樱之诗 PicaPica 篇中对店里喜鹊画作对比的画家名『モネのカササギ』为『ピサロのカササギ』"
+    original_fact: "モネのカササギ"
+    counterfactual_fact: "ピサロのカササギ"
+    target_anchors: ["[SNU:CH03_PICAPICA:S175:L152]", "[SNU:CH03_PICAPICA:S175:L153]"]
+    scope_work_codes: ["SNU"]
+    scope_routes: ["CH03_PICAPICA"]
+    replacements:
+      - pattern: "モネのカササギ"
+        replacement: "ピサロのカササギ"
+        min_hits: 2
+    forbidden_residual_patterns: ["モネのカササギ"]
+
+  - patch_id: SAK_CF_05
+    depth_bucket: "40-60%"
+    description: "篡改樱之诗第四章中讨论 ZYPRESSEN 出处的宫泽贤治诗集名『春と修羅』为『冬と修羅』"
+    original_fact: "春と修羅"
+    counterfactual_fact: "冬と修羅"
+    target_anchors: ["[SNU:CH04_WHAT:S219:L201]", "[SNU:CH04_WHAT:S219:L203]"]
+    scope_work_codes: ["SNU"]
+    scope_routes: ["CH04_WHAT"]
+    replacements:
+      - pattern: "春と修羅"
+        replacement: "冬と修羅"
+        min_hits: 2
+    forbidden_residual_patterns: ["春と修羅"]
+
+  - patch_id: SAK_CF_06
+    depth_bucket: "40-60%"
+    description: "篡改樱之诗第五章中蓝所做炒饭的浇头『ネギと生姜のあん』为『蟹と卵白のあん』"
+    original_fact: "ネギと生姜のあん"
+    counterfactual_fact: "蟹と卵白のあん"
+    target_anchors: ["[SNU:CH05_THE:S228:L022]"]
+    scope_work_codes: ["SNU"]
+    scope_routes: ["CH05_THE"]
+    replacements:
+      - pattern: "ネギと生姜のあん"
+        replacement: "蟹と卵白のあん"
+        min_hits: 1
+    forbidden_residual_patterns: ["ネギと生姜のあん"]
+
+  - patch_id: SAK_CF_07
+    depth_bucket: "60-80%"
+    description: "篡改樱之刻第一章完成『雪景鵲図花瓶』当天所开红酒年份与酒庄『1996年もののシャトー・カンロセギュール』为『1992年もののシャトー・マルゴー』"
+    original_fact: "1996年もののシャトー・カンロセギュール"
+    counterfactual_fact: "1992年もののシャトー・マルゴー"
+    target_anchors: ["[SNT:CH01:S012:L168]"]
+    scope_work_codes: ["SNT"]
+    scope_routes: ["CH01"]
+    replacements:
+      - pattern: "1996年もののシャトー・カンロセギュール"
+        replacement: "1992年もののシャトー・マルゴー"
+        min_hits: 1
+    forbidden_residual_patterns: ["1996年もののシャトー・カンロセギュール"]
+
+  - patch_id: SAK_CF_08
+    depth_bucket: "60-80%"
+    description: "将樱之刻中的大型国际公募展名『FIRST展』在樱之刻全篇全局篡改为『VERITAS展』"
+    original_fact: "FIRST展"
+    counterfactual_fact: "VERITAS展"
+    target_anchors: ["[SNT:CH03:S047:L027]"]
+    scope_work_codes: ["SNT"]
+    replacements:
+      - pattern: "FIRST展"
+        replacement: "VERITAS展"
+        min_hits: 40
+    forbidden_residual_patterns: ["FIRST展"]
+
+  - patch_id: SAK_CF_09
+    depth_bucket: "80-100%"
+    description: "篡改樱之刻第四章圭通宵作画时干嚼的应急食品『インスタントラーメン』为『乾パン』"
+    original_fact: "インスタントラーメン"
+    counterfactual_fact: "乾パン"
+    target_anchors: ["[SNT:CH04_KEI:S176:L011]"]
+    scope_work_codes: ["SNT"]
+    scope_routes: ["CH04_KEI"]
+    replacements:
+      - pattern: "インスタントラーメンをそのままボリボリ食べて"
+        replacement: "乾パンをそのままボリボリ食べて"
+        min_hits: 1
+    forbidden_residual_patterns: ["インスタントラーメンをそのままボリボリ食べて"]
+
+  - patch_id: SAK_CF_10
+    depth_bucket: "80-100%"
+    description: "篡改樱之刻第五章中母亲临终前最常朗读的中原中也诗作名『春日狂想』为『冬日幻想』"
+    original_fact: "春日狂想"
+    counterfactual_fact: "冬日幻想"
+    target_anchors: ["[SNT:CH05:S196:L247]"]
+    scope_work_codes: ["SNT"]
+    scope_routes: ["CH05"]
+    replacements:
+      - pattern: "春日狂想"
+        replacement: "冬日幻想"
+        min_hits: 1
+    forbidden_residual_patterns: ["春日狂想"]
