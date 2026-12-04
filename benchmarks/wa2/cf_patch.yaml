@@ -32,20 +32,35 @@ patches:
     description: "将法国圣诞重逢城市『ストラスブール』全局篡改为『リヨン』"
     original_fact: "ストラスブール"
     counterfactual_fact: "リヨン"
-    target_anchors: ["[WA2:CC_COMMON:S063:L022]", "[WA2:EXTRA:S171:L106]"]
+    target_anchors: ["[WA2:CC_COMMON:S063:L022]", "[WA2:CC_COMMON:S063:L093]", "[WA2:EXTRA:S171:L106]"]
     replacements:
       - pattern: "ストラスブール"
         replacement: "リヨン"
         min_hits: 20
-    forbidden_residual_patterns: ["ストラスブール"]
+      - pattern: "ス<W10>ト<W10>ラ<W10>ス<W10>ブ<W10>ー<W10>ル"
+        replacement: "リ<W10>ヨ<W10>ン"
+        min_hits: 0
+      - pattern: "フランス北東部"
+        replacement: "フランス南東部"
+        min_hits: 0
+      - pattern: "フ<W10>ラ<W10>ン<W10>ス<W10>北<W10>東<W10>部"
+        replacement: "フ<W10>ラ<W10>ン<W10>ス<W10>南<W10>東<W10>部"
+        min_hits: 0
+      - pattern: "２時間半くらい"
+        replacement: "２時間くらい"
+        min_hits: 0
+      - pattern: "２<W10>時<W10>間<W10>半<W10>く<W10>ら<W10>い"
+        replacement: "２<W10>時<W10>間<W10>く<W10>ら<W10>い"
+        min_hits: 0
+    forbidden_residual_patterns: ["ス(?:<W10>)?ト(?:<W10>)?ラ(?:<W10>)?ス(?:<W10>)?ブ(?:<W10>)?ー(?:<W10>)?ル", "フ(?:<W10>)?ラ(?:<W10>)?ン(?:<W10>)?ス(?:<W10>)?北(?:<W10>)?東(?:<W10>)?部"]
 
   - patch_id: WA2_CF_04
     depth_bucket: "20-40%"
-    description: "篡改麻理线中春希带孝宏参观校园时提到图书馆所在的楼号『４号館』为『７号館』"
+    description: "改写 CC 小春线（2307）春希带孝宏参观校园时提到的图书馆楼号"
     original_fact: "４号館"
     counterfactual_fact: "７号館"
     target_anchors: ["[WA2:CC_MARI:S070:L001]"]
-    scope_routes: ["CC_MARI"]
+    scope_routes: ["CC_MARI"]  # 提取器对 CC 小春线（23xx）的路由码
     replacements:
       - pattern: "向かいの４号館にある図書館"
         replacement: "向かいの７号館にある図書館"
@@ -54,11 +69,11 @@ patches:
 
   - patch_id: WA2_CF_05
     depth_bucket: "40-60%"
-    description: "篡改麻理线武也玩笑点菜『満漢全席』为『懐石料理』及春希囤货『買い置きのラーメン』为『買い置きのうどん』"
+    description: "改写 CC 小春线（2315）武也点的菜与春希事先备好的面条"
     original_fact: "満漢全席 / 買い置きのラーメン"
     counterfactual_fact: "懐石料理 / 買い置きのうどん"
     target_anchors: ["[WA2:CC_MARI:S078:L178]", "[WA2:CC_MARI:S078:L179]"]
-    scope_routes: ["CC_MARI"]
+    scope_routes: ["CC_MARI"]  # 提取器对 CC 小春线（23xx）的路由码
     replacements:
       - pattern: "満漢全席"
         replacement: "懐石料理"
@@ -70,11 +85,11 @@ patches:
 
   - patch_id: WA2_CF_06
     depth_bucket: "40-60%"
-    description: "篡改 CC 雪菜线中上原评价清理部室所需时间『一日はかかりそう』为『三日はかかりそう』"
+    description: "改写 CC 千晶线（2411）上原估计清理部室所需的时间"
     original_fact: "一日"
     counterfactual_fact: "三日"
     target_anchors: ["[WA2:CC_SETSUNA:S096:L019]"]
-    scope_routes: ["CC_SETSUNA"]
+    scope_routes: ["CC_SETSUNA"]  # 提取器对 CC 千晶线（24xx）的路由码
     replacements:
       - pattern: "片づけるのに一日はかかりそう"
         replacement: "片づけるのに三日はかかりそう"
@@ -83,24 +98,30 @@ patches:
 
   - patch_id: WA2_CF_07
     depth_bucket: "60-80%"
-    description: "篡改 CODA 曜子勉强自己吃下的菜品『ビーフカレー』与甜点『パフェ』为『ハヤシライス』与『アップルパイ』"
+    description: "同步改写 CODA 共通段（3022）曜子点单和用餐叙述中的主菜与甜点"
     original_fact: "ビーフカレー / パフェ"
     counterfactual_fact: "ハヤシライス / アップルパイ"
-    target_anchors: ["[WA2:CODA_COMMON:S139:L040]"]
+    target_anchors: ["[WA2:CODA_COMMON:S139:L040]", "[WA2:CODA_COMMON:S139:L001]", "[WA2:CODA_COMMON:S139:L003]", "[WA2:CODA_COMMON:S139:L005]"]
     scope_routes: ["CODA_COMMON"]
     replacements:
-      - pattern: "ビーフカレーを平らげ、食後の紅茶を一気に流し込み、パフェを"
-        replacement: "ハヤシライスを平らげ、食後の紅茶を一気に流し込み、アップルパイを"
+      - pattern: "ビーフカレー"
+        replacement: "ハヤシライス"
+        min_hits: 2
+      - pattern: "フルーツパフェ"
+        replacement: "アップルパイ"
+        min_hits: 2
+      - pattern: "パフェを女学生"
+        replacement: "アップルパイを女学生"
         min_hits: 1
-    forbidden_residual_patterns: ["ビーフカレーを平らげ"]
+    forbidden_residual_patterns: ["ビーフカレー", "パフェ"]
 
   - patch_id: WA2_CF_08
     depth_bucket: "60-80%"
-    description: "篡改春希去年提前办理护照时麻理所给的理由『海外出張』为『国際取材』"
+    description: "改写 CC 麻理线（2517）春希提前办理护照时麻理给出的理由"
     original_fact: "海外出張"
     counterfactual_fact: "国際取材"
     target_anchors: ["[WA2:EXTRA:S115:L043]"]
-    scope_routes: ["EXTRA"]
+    scope_routes: ["EXTRA"]  # 包含 CC 麻理线（25xx）与 CODA 浮气线（39xx）
     replacements:
       - pattern: "バイトでも海外出張があるかも"
         replacement: "バイトでも国際取材があるかも"
@@ -109,15 +130,33 @@ patches:
 
   - patch_id: WA2_CF_09
     depth_bucket: "80-100%"
-    description: "将冬马母女移居欧洲后的城市『ウィーン』全局篡改为『プラハ』"
+    description: "把冬马母女在欧洲的据点改为布拉格，并同步改写所在国和往返法国的线索"
     original_fact: "ウィーン"
     counterfactual_fact: "プラハ"
-    target_anchors: ["[WA2:IC:S014:L079]", "[WA2:EXTRA:S172:L040]"]
+    target_anchors: ["[WA2:IC:S014:L079]", "[WA2:EXTRA:S172:L040]", "[WA2:CC_COMMON:S063:L094]", "[WA2:CODA_COMMON:S116:L437]"]
     replacements:
       - pattern: "ウィーン"
         replacement: "プラハ"
         min_hits: 40
-    forbidden_residual_patterns: ["ウィーン"]
+      - pattern: "ウ<W10>ィ<W10>ー<W10>ン"
+        replacement: "プ<W10>ラ<W10>ハ"
+        min_hits: 0
+      - pattern: "オーストリア"
+        replacement: "チェコ"
+        min_hits: 3
+      - pattern: "公用語はドイツ語"
+        replacement: "公用語はチェコ語"
+        min_hits: 1
+      - pattern: "その首都は『音楽の都』なんて称されて"
+        replacement: "その首都は古い街並みで知られていて"
+        min_hits: 1
+      - pattern: "直通のオリエント急行"
+        replacement: "パリ経由の列車"
+        min_hits: 0
+      - pattern: "直<W10>通<W10>の<W10>オ<W10>リ<W10>エ<W10>ン<W10>ト<W10>急<W10>行"
+        replacement: "パ<W10>リ<W10>経<W10>由<W10>の<W10>列<W10>車"
+        min_hits: 0
+    forbidden_residual_patterns: ["ウ(?:<W10>)?ィ(?:<W10>)?ー(?:<W10>)?ン", "オ(?:<W10>)?ー(?:<W10>)?ス(?:<W10>)?ト(?:<W10>)?リ(?:<W10>)?ア", "直(?:<W10>)?通(?:<W10>)?の(?:<W10>)?オ(?:<W10>)?リ(?:<W10>)?エ(?:<W10>)?ン(?:<W10>)?ト(?:<W10>)?急(?:<W10>)?行", "公用語はドイツ語"]
 
   - patch_id: WA2_CF_10
     depth_bucket: "80-100%"

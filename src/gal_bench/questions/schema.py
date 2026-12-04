@@ -21,6 +21,8 @@ DepthBucket = Literal["0-20%", "20-40%", "40-60%", "60-80%", "80-100%"]
 
 class GroundTruth(BaseModel):
     accepted_values: list[str] = Field(default_factory=list)
+    # All groups must match; each inner list contains equivalent spellings.
+    answer_components: list[list[str]] = Field(default_factory=list)
     required_anchors: list[str] = Field(default_factory=list)
     anchor_line_tolerance: int = 5
     # T3 LLM-as-a-Judge rubric points

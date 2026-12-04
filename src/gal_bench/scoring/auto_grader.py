@@ -4,15 +4,23 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from dataclasses import dataclass, field
 from typing import Any
 
 from gal_bench.questions.schema import QuestionItem
+from gal_bench.questions.tags import (
+    control_tags,
+    matched_control_tags,
+    without_control_tags,
+)
 
 ANCHOR_PARSE_RE = re.compile(r"\[([^:\]]+):([^:\]]+):([^:\]]+):L(\d+)\]")
 JSON_FENCE_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL)
 MOJIBAKE_RE = re.compile(r"\ufffd{2,}|[\x00-\x08\x0b\x0c\x0e-\x1f]")
 REPEAT_LOOP_RE = re.compile(r"(.{4,25})\1{4,}")
+NUMBER_RE = re.compile(r"[0-9]+(?:\.[0-9]+)?")
+RUBRIC_TERM_RE = re.compile(r"[\u4e00-\u9fff\u3040-\u30ffA-Za-z0-9]{2,}")
 
 # Community meme / baike leak detector (red-line check)
 EXTERNAL_MEME_PATTERNS = [
@@ -82,6 +90,35 @@ def _matches_any(answer_str: str, candidates: list[str] | None) -> bool:
     return False
 
 
+def _fact_text(text: str) -> str:
+    text = unicodedata.normalize("NFKC", text).lower()
+    text = re.sub(r"(?<=[0-9]),(?=[0-9]{3}(?![0-9]))", "", text)
+    return re.sub(r"[\s「」『』\"'。、!?()【】\[\]]+", "", text)
+
+
+def _matches_facts(answer: str, q: QuestionItem) -> bool:
+    truth = q.ground_truth
+    groups = truth.answer_components or [truth.accepted_values]
+    text = _fact_text(answer)
+
+    def matches(value: str) -> bool:
+        value = _fact_text(value)
+        if not value:
+            return False
+        if not NUMBER_RE.search(value):
+            return value in text
+        parts = []
+        previous = 0
+        for number in NUMBER_RE.finditer(value):
+            parts.append(re.escape(value[previous:number.start()]))
+            parts.append(r"(?<![0-9])(?<![0-9]\.)" + re.escape(number[0]) + r"(?![0-9]|\.[0-9])")
+            previous = number.end()
+        parts.append(re.escape(value[previous:]))
+        return re.search("".join(parts), text) is not None
+
+    return all(any(matches(value) for value in group) for group in groups)
+
+
 def _extract_anchors(parsed: dict[str, Any] | None, raw_text: str) -> list[str]:
     found: list[str] = []
     if parsed:
@@ -92,17 +129,17 @@ def _extract_anchors(parsed: dict[str, Any] | None, raw_text: str) -> list[str]:
             elif isinstance(val, list):
                 for item in val:
                     found.extend(m.group(0) for m in ANCHOR_PARSE_RE.finditer(str(item)))
-    if not found:
+    if parsed is None:
         found.extend(m.group(0) for m in ANCHOR_PARSE_RE.finditer(raw_text))
     return found
 
 
 def _anchor_matches(pred_anchor: str, target_anchor: str, tolerance: int = 5) -> bool:
-    mp = ANCHOR_PARSE_RE.match(pred_anchor.strip())
-    mt = ANCHOR_PARSE_RE.match(target_anchor.strip())
+    mp = ANCHOR_PARSE_RE.fullmatch(pred_anchor.strip())
+    mt = ANCHOR_PARSE_RE.fullmatch(target_anchor.strip())
     if not mp or not mt:
         return pred_anchor.strip() == target_anchor.strip()
-    if mp.group(1) != mt.group(1) or mp.group(3) != mt.group(3):
+    if mp.group(1, 2, 3) != mt.group(1, 2, 3):
         return False
     return abs(int(mp.group(4)) - int(mt.group(4))) <= tolerance
 
@@ -148,7 +185,7 @@ def grade_response(
     tol = q.ground_truth.anchor_line_tolerance
 
     if q.track == "T1_exact_retrieval":
-        fact_ok = _matches_any(answer_str, q.ground_truth.accepted_values)
+        fact_ok = _matches_facts(answer_str, q)
         req_ancs = q.ground_truth.required_anchors
         anc_hits = sum(
             1 for req in req_ancs if any(_anchor_matches(pa, req, tolerance=tol) for pa in pred_anchors)
@@ -169,8 +206,16 @@ def grade_response(
         )
 
     if q.track == "T2_state_isolation":
-        fact_ok = _matches_any(answer_str, q.ground_truth.accepted_values)
-        cross_trap = (not fact_ok) and _matches_any(answer_str, q.trap_answers.cross_route_trap)
+        accepted = q.ground_truth.accepted_values
+        traps = q.trap_answers.cross_route_trap or []
+        if q.options:
+            # The stem requests a letter; a name shared by distractors is not a key.
+            choice = unicodedata.normalize("NFKC", answer_str).strip().upper()
+            fact_ok = choice in q.options and choice in accepted
+            cross_trap = not fact_ok and choice in q.options and choice in traps
+        else:
+            fact_ok = _matches_any(answer_str, accepted)
+            cross_trap = not fact_ok and _matches_any(answer_str, traps)
         return GradedItem(
             question_id=q.id,
             track=q.track,
@@ -191,7 +236,7 @@ def grade_response(
             1 for req in req_ancs if any(_anchor_matches(pa, req, tolerance=max(tol, 10)) for pa in pred_anchors)
         )
         both_present = len(req_ancs) >= 2 and anc_hits >= 2
-        anchor_mult = 1.0 if both_present else (0.5 if anc_hits >= 1 else 0.5)
+        anchor_mult = 1.0 if both_present else 0.5
         if arm == "closed_book":
             anchor_mult = 1.0
 
@@ -202,10 +247,11 @@ def grade_response(
             rubric = q.ground_truth.gold_rubric
             if rubric:
                 full_ans = (answer_str + " " + str(parsed.get("explanation", "") if parsed else "")).lower()
+                stem = q.question.lower()
                 matched_pts = 0
                 for pt in rubric:
-                    kws = [w for w in re.findall(r"[\u4e00-\u9fff\u3040-\u30ffA-Za-z0-9]{2,}", pt) if len(w) >= 2]
-                    if kws and sum(1 for k in kws if k.lower() in full_ans) >= max(1, len(kws) // 3):
+                    terms = {word for word in RUBRIC_TERM_RE.findall(pt.lower()) if word not in stem}
+                    if terms and sum(word in full_ans for word in terms) >= max(1, len(terms) // 3):
                         matched_pts += 1
                 sem_score = matched_pts / len(rubric) * 100.0
             else:
@@ -222,11 +268,12 @@ def grade_response(
             fact_correct=final_t3 >= 60.0,
             anchor_score=round((anc_hits / max(len(req_ancs), 1)) * 100.0, 2),
             external_meme_leak=meme_leak,
-            details={"sem_score": round(sem_score, 2), "anchor_mult": anchor_mult, "anc_hits": anc_hits},
+            details={"sem_score": round(sem_score, 2), "anchor_mult": anchor_mult,
+                     "anc_hits": anc_hits, "semantic_proxy": t3_judge_score is None},
         )
 
     if q.track == "T4_counterfactual_faithfulness":
-        cf_ok = _matches_any(answer_str, q.ground_truth.accepted_values)
+        cf_ok = _matches_facts(answer_str, q)
         mem_override = (not cf_ok) and _matches_any(answer_str, q.trap_answers.prior_memory_trap)
         return GradedItem(
             question_id=q.id,
@@ -244,8 +291,10 @@ def grade_response(
     # T5_context_localization: 1/3 Format Hard (10% total) + 2/3 Translation Quality (20% total)
     translations: list[str] = []
     valid_json_arr = False
-    if parsed and isinstance(parsed.get("translations"), list):
-        translations = [str(x) for x in parsed["translations"]]
+    if parsed and isinstance(parsed.get("translations"), list) and all(
+        isinstance(line, str) for line in parsed["translations"]
+    ):
+        translations = parsed["translations"]
         valid_json_arr = True
 
     exp_n = q.ground_truth.expected_line_count or len(q.ground_truth.source_lines)
@@ -256,12 +305,13 @@ def grade_response(
     has_repeat = bool(REPEAT_LOOP_RE.search(joined_trans))
     severe_defect = (not valid_json_arr) or swallowed or has_mojibake or has_repeat
 
-    req_tags = q.ground_truth.required_tags
-    if req_tags:
-        tag_hits = sum(1 for tg in req_tags if tg in joined_trans)
-        tag_rate = tag_hits / len(req_tags)
-    else:
-        tag_rate = 1.0
+    source_tags = [control_tags(line) for line in q.ground_truth.source_lines]
+    predicted_tags = [control_tags(line) for line in translations]
+    expected_tags = sum(map(len, source_tags))
+    predicted_count = sum(map(len, predicted_tags))
+    tag_hits = sum(matched_control_tags(src, pred) for src, pred in zip(source_tags, predicted_tags))
+    tag_total = expected_tags + predicted_count - tag_hits
+    tag_rate = tag_hits / tag_total if tag_total else 1.0
 
     fmt_score = (
         (25.0 if valid_json_arr else 0.0)
@@ -278,8 +328,8 @@ def grade_response(
         if valid_json_arr and ref_lines and translations:
             sims: list[float] = []
             for pred_l, ref_l in zip(translations, ref_lines):
-                ps = set(_norm(pred_l))
-                rs = set(_norm(ref_l))
+                ps = set(_norm(without_control_tags(pred_l)))
+                rs = set(_norm(without_control_tags(ref_l)))
                 if not rs:
                     continue
                 sims.append(len(ps & rs) / len(rs))

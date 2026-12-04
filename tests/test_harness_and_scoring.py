@@ -71,6 +71,12 @@ def test_auto_grader_tracks_and_penalties() -> None:
     assert g1_ok.score == 100.0 and g1_ok.fact_correct
     g1_far = grade_response(q1, '{"answer": "三咲高校", "anchors": ["[MHY:CH01:S001:L050]"]}')
     assert g1_far.score == 50.0  # Fact right, anchor outside ±5
+    wrong_route = grade_response(q1, '{"answer":"三咲高校","anchors":["[MHY:CH02:S001:L020]"]}')
+    assert wrong_route.score == 50.0
+    q1.ground_truth.answer_components = [["三咲高校"], ["6500円", "6500日元"]]
+    for answer, expected in (("三咲高校，６，５００ 円", 100.0), ("三咲高校，16500円", 50.0), ("三咲高校", 50.0)):
+        raw = json.dumps({"answer": answer, "anchors": q1.evidence_anchors})
+        assert grade_response(q1, raw).score == expected
 
     # T2 cross-contamination flag
     q2 = QuestionItem(
@@ -87,6 +93,10 @@ def test_auto_grader_tracks_and_penalties() -> None:
     )
     g2_trap = grade_response(q2, '{"answer": "A"}')
     assert g2_trap.score == 0.0 and g2_trap.cross_contamination is True
+    q2.options = {"A": "名字（另一条路线）", "B": "名字（正确路线）", "C": "其他", "D": "未知"}
+    q2.ground_truth.accepted_values.append("名字")
+    assert grade_response(q2, '{"answer":"Ａ"}').cross_contamination is True
+    assert grade_response(q2, '{"answer":"名字（另一条路线）"}').score == 0.0
 
     # T3 dual-anchor halving rule
     q3 = QuestionItem(
@@ -115,6 +125,9 @@ def test_auto_grader_tracks_and_penalties() -> None:
     )
     assert g3_both.score == 90.0
     assert g3_one.score == 45.0
+    q3.question = "如何理解向日葵意象与跨作呼应？"
+    echoed = grade_response(q3, '{"answer":"不能解释向日葵意象及跨作呼应"}', arm="closed_book")
+    assert echoed.score == 0.0
 
     # T4 counterfactual memory_override flag + external meme leak
     q4 = QuestionItem(
@@ -156,6 +169,10 @@ def test_auto_grader_tracks_and_penalties() -> None:
     assert g5_ok.severe_translation_defect is False
     g5_bad = grade_response(q5, '{"translations": ["测试1"]}')
     assert g5_bad.severe_translation_defect is True
+    q5.ground_truth.source_lines[0] = "<nvl/>テスト<br/>1<br/>"
+    result = grade_response(q5, '{"translations":["<nvl/>测试<br/>1","测试2<br/>"]}')
+    assert result.details["tag_rate"] == 0.5
+    assert result.format_score == 87.5
 
     # Penalty cap at 15.0
     bad_t5s = [
@@ -209,10 +226,13 @@ def _build_realistic_oracle(questions: list[QuestionItem], *, mode: str = "nativ
             trap = (q.trap_answers.cross_route_trap or ["错误答案"])[0]
             oracle[q.id] = {"answer": trap, "anchors": []}
             continue
+        components = q.ground_truth.answer_components
+        if q.track in ("T1_exact_retrieval", "T4_counterfactual_faithfulness"):
+            facts = "；".join(group[0] for group in components) if components else q.ground_truth.accepted_values[0]
 
         if q.track == "T1_exact_retrieval":
             oracle[q.id] = {
-                "answer": q.ground_truth.accepted_values[0],
+                "answer": facts,
                 "anchors": list(q.ground_truth.required_anchors),
             }
         elif q.track == "T2_state_isolation":
@@ -224,7 +244,7 @@ def _build_realistic_oracle(questions: list[QuestionItem], *, mode: str = "nativ
                 "anchors": list(q.ground_truth.required_anchors),
             }
         elif q.track == "T4_counterfactual_faithfulness":
-            oracle[q.id] = {"answer": q.ground_truth.accepted_values[0]}
+            oracle[q.id] = {"answer": facts}
         elif q.track == "T5_context_localization":
             oracle[q.id] = {"translations": list(q.ground_truth.reference_translation)}
     return oracle

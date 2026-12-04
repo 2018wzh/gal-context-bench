@@ -17,11 +17,13 @@
 
 | 赛道 | 题量 | 权重 | 考察能力与评分方式 |
 | --- | ---: | ---: | --- |
-| `T1_exact_retrieval` | 10 题 | 20% | 精确溯源定位（事实答案 + `[W:R:S:L]` 锚点 ±5 行容差，100% 脚本自动判分） |
-| `T2_state_isolation` | 10 题 | 20% | 状态追踪与路线/视角隔离（自动计入 `cross_contamination` 串戏标记） |
+| `T1_exact_retrieval` | 10 题 | 20% | 精确溯源定位（多项事实须全部答对；锚点须匹配作品、路线和场景，行号默认容差 ±5） |
+| `T2_state_isolation` | 10 题 | 20% | 状态追踪与路线／视角隔离（按选项字母判分，各套正确选项位置均衡；串戏标记为 `cross_contamination`） |
 | `T3_long_range_foreshadowing` | 8 题 | 15% | 跨章伏笔与长距互文（双锚点硬校验缺失减半 + 黄金要点 / LLM-as-a-Judge） |
 | `T4_counterfactual_faithfulness` | 10 题 | 15% | 反事实忠实度门控（每套 10 组跨 5 深度桶审计补丁，自动计入 `memory_override`） |
-| `T5_context_localization` | 12 题 | 30% | 语境依赖微汉化（8 题 Pure-Text + 4 题 Tagged-Script，含格式硬指标 + 2K 术语表对照组） |
+| `T5_context_localization` | 12 题 | 30% | 语境依赖微汉化（8 题纯文本、4 题带标签；格式检查逐行核对标签顺序和重复次数；含 2K 术语表对照） |
+
+题库修订后请重新运行 `apply-cf`，并使用新的 `--run-dir` 评测。题号保持不变，但旧答卷对应的是原题干、原选项或原补丁，不能直接按修订版重算排名。`report` 的 T3 关键词和 T5 字符重合分仅供排查，正式成绩应按原文复核语义。
 
 ## 三、快速开始与 CLI 用法
 

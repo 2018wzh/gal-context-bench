@@ -11,6 +11,9 @@ import yaml
 from pydantic import BaseModel, Field
 
 
+_LINE_ANCHOR = re.compile(r"^\[([^:]+):([^:]+):([^:]+):L\d+\]")
+
+
 class ReplacementRule(BaseModel):
     pattern: str
     replacement: str
@@ -39,7 +42,7 @@ class CounterfactualPatchSet(BaseModel):
 def _line_in_scope(line: str, patch: CounterfactualPatch) -> bool:
     if not patch.scope_routes and not patch.scope_work_codes:
         return True
-    m = re.match(r"^\[([^:]+):([^:]+):([^:]+):L\d+\]", line)
+    m = _LINE_ANCHOR.match(line)
     if not m:
         return False
     wcode, rcode = m.group(1), m.group(2)
@@ -62,6 +65,8 @@ def apply_counterfactual_patches(
     for patch in patch_set.patches:
         rule_hits: list[dict[str, Any]] = []
         changed_samples: list[dict[str, str]] = []
+        targets = set(patch.target_anchors)
+        original_targets: dict[int, str] = {}
 
         for rule in patch.replacements:
             hits = 0
@@ -75,6 +80,8 @@ def apply_counterfactual_patches(
                     cnt = line.count(rule.pattern)
                     new_line = line.replace(rule.pattern, rule.replacement) if cnt else line
                 if cnt > 0:
+                    if new_line != line and line.split(" ", 1)[0] in targets:
+                        original_targets.setdefault(i, line)
                     hits += cnt
                     if len(changed_samples) < 3:
                         changed_samples.append(
@@ -94,6 +101,12 @@ def apply_counterfactual_patches(
                 errors.append(
                     f"[{patch.patch_id}] pattern {rule.pattern!r} matched {hits} < min_hits {rule.min_hits}"
                 )
+
+        changed_targets = {
+            line.split(" ", 1)[0] for i, line in original_targets.items() if lines[i] != line
+        }
+        for target in sorted(targets - changed_targets):
+            errors.append(f"[{patch.patch_id}] target anchor not changed: {target}")
 
         # Residual check inside scope
         residuals: list[dict[str, Any]] = []
@@ -120,6 +133,7 @@ def apply_counterfactual_patches(
                 "depth_bucket": patch.depth_bucket,
                 "original_fact": patch.original_fact,
                 "counterfactual_fact": patch.counterfactual_fact,
+                "changed_target_anchors": sorted(changed_targets),
                 "target_anchors": patch.target_anchors,
                 "rule_hits": rule_hits,
                 "residuals": residuals,
@@ -150,12 +164,13 @@ def apply_cf_to_dataset(
     pure_path = dataset_dir / f"corpus_pure_{variant}.txt"
     pure_text = pure_path.read_text(encoding="utf-8")
     cf_pure, audit = apply_counterfactual_patches(pure_text, patch_set)
-    (dataset_dir / f"corpus_pure_{variant}_cf.txt").write_text(cf_pure, encoding="utf-8")
-
-    tagged_path = dataset_dir / f"corpus_tagged_{variant}.txt"
-    if tagged_path.exists():
-        tagged_text = tagged_path.read_text(encoding="utf-8")
-        cf_tagged, _ = apply_counterfactual_patches(tagged_text, patch_set)
+    tagged_text = (dataset_dir / f"corpus_tagged_{variant}.txt").read_text(encoding="utf-8")
+    cf_tagged, tagged_audit = apply_counterfactual_patches(tagged_text, patch_set)
+    audit["tagged"] = tagged_audit
+    audit["passed"] = audit["passed"] and tagged_audit["passed"]
+    audit["errors"].extend(f"[tagged] {message}" for message in tagged_audit["errors"])
+    if audit["passed"]:
+        (dataset_dir / f"corpus_pure_{variant}_cf.txt").write_text(cf_pure, encoding="utf-8")
         (dataset_dir / f"corpus_tagged_{variant}_cf.txt").write_text(cf_tagged, encoding="utf-8")
 
     (dataset_dir / f"cf_audit_{variant}.json").write_text(

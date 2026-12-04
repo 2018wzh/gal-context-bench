@@ -22,16 +22,16 @@ patches:
 
   - patch_id: SAK_CF_02
     depth_bucket: "0-20%"
-    description: "篡改樱之诗第一章中说明『オランピア』真迹馆藏地的『オルセー美術館/オルセーの真作』为『ルーヴル美術館/ルーヴルの真作』"
+    description: "将马奈《奥林匹亚》真迹的馆藏地从奥赛博物馆改为卢浮宫，同步更新《樱之刻》的观画回忆"
     original_fact: "オルセー美術館"
     counterfactual_fact: "ルーヴル美術館"
-    target_anchors: ["[SNU:CH01_FRUHLING:S012:L083]"]
-    scope_work_codes: ["SNU"]
-    scope_routes: ["CH01_FRUHLING"]
+    target_anchors: ["[SNU:CH01_FRUHLING:S012:L083]", "[SNU:CH01_FRUHLING:S012:L084]", "[SNT:CH01:S014:L245]"]
+    scope_work_codes: ["SNU", "SNT"]
+    scope_routes: ["CH01_FRUHLING", "CH01"]
     replacements:
       - pattern: "オルセー美術館"
         replacement: "ルーヴル美術館"
-        min_hits: 1
+        min_hits: 2
       - pattern: "オルセーの真作"
         replacement: "ルーヴルの真作"
         min_hits: 1
@@ -42,7 +42,7 @@ patches:
     description: "篡改樱之诗第三章中自称的国籍与血统『イタリア人/アラビア系』为『スペイン人/北欧系』"
     original_fact: "イタリア人 / アラビア系"
     counterfactual_fact: "スペイン人 / 北欧系"
-    target_anchors: ["[SNU:CH03_ANDOE:S111:L270]", "[SNU:CH03_ANDOE:S111:L271]"]
+    target_anchors: ["[SNU:CH03_ANDOE:S111:L270]", "[SNU:CH03_ANDOE:S111:L271]", "[SNU:CH03_ANDOE:S111:L273]", "[SNU:CH03_ANDOE:S111:L275]"]
     scope_work_codes: ["SNU"]
     scope_routes: ["CH03_ANDOE"]
     replacements:
@@ -52,34 +52,49 @@ patches:
       - pattern: "イタリア人？　アラビア系の？"
         replacement: "スペイン人？　北欧系の？"
         min_hits: 1
-    forbidden_residual_patterns: ["イタリア人です。アラビア系", "アラビア系の？"]
+      - pattern: "イタリア人、しかもアラビア系"
+        replacement: "スペイン人、しかも北欧系"
+        min_hits: 1
+      - pattern: "アラビア系イタリア人"
+        replacement: "北欧系スペイン人"
+        min_hits: 1
+    forbidden_residual_patterns: ["イタリア人", "アラビア系"]
 
   - patch_id: SAK_CF_04
     depth_bucket: "20-40%"
-    description: "篡改樱之诗 PicaPica 篇中对店里喜鹊画作对比的画家名『モネのカササギ』为『ピサロのカササギ』"
+    description: "将直哉对喀迈拉雪景油画的构图联想改为毕沙罗的《喜鹊》，保留纱希对莫奈笔法的借鉴"
     original_fact: "モネのカササギ"
     counterfactual_fact: "ピサロのカササギ"
-    target_anchors: ["[SNU:CH03_PICAPICA:S175:L152]", "[SNU:CH03_PICAPICA:S175:L153]"]
-    scope_work_codes: ["SNU"]
-    scope_routes: ["CH03_PICAPICA"]
+    target_anchors: ["[SNU:CH03_PICAPICA:S175:L152]", "[SNU:CH03_PICAPICA:S175:L153]", "[SNU:CH03_PICAPICA:S175:L168]", "[SNU:CH03_PICAPICA:S175:L172]", "[SNU:CH03_PICAPICA:S175:L174]", "[SNU:CH03_PICAPICA:S175:L247]", "[SNT:CH03:S062:L106]"]
+    scope_work_codes: ["SNU", "SNT"]
+    scope_routes: ["CH03_PICAPICA", "CH03"]
     replacements:
-      - pattern: "モネのカササギ"
-        replacement: "ピサロのカササギ"
-        min_hits: 2
-    forbidden_residual_patterns: ["モネのカササギ"]
+      - pattern: '^(\[(?:SNU:CH03_PICAPICA:S175:L(?:152|153|247)|SNT:CH03:S062:L106)\].*?)モネのカササギ'
+        replacement: '\g<1>ピサロのカササギ'
+        is_regex: true
+        min_hits: 4
+      - pattern: "相当意図的に、モネを真似たそうよ。"
+        replacement: "構図はピサロを思わせるけど、筆づかいは意図的にモネを真似たそうよ。"
+        min_hits: 1
+      - pattern: "カササギという作品自体は、ごく初期のものだけど"
+        replacement: "モネ自身の『カササギ』は、ごく初期の作品だけど"
+        min_hits: 1
+      - pattern: "このカササギも、連作か、習作かはわからない"
+        replacement: "この油絵も、連作か、習作かはわからない"
+        min_hits: 1
+    forbidden_residual_patterns: ['^\[(?:SNU:CH03_PICAPICA:S175:L(?:152|153|247)|SNT:CH03:S062:L106)\].*モネのカササギ']
 
   - patch_id: SAK_CF_05
     depth_bucket: "40-60%"
-    description: "篡改樱之诗第四章中讨论 ZYPRESSEN 出处的宫泽贤治诗集名『春と修羅』为『冬と修羅』"
+    description: "统一改写《樱之诗》中宫泽贤治诗集的名称及相关引用：《春与修罗》改为《冬与修罗》"
     original_fact: "春と修羅"
     counterfactual_fact: "冬と修羅"
-    target_anchors: ["[SNU:CH04_WHAT:S219:L201]", "[SNU:CH04_WHAT:S219:L203]"]
+    target_anchors: ["[SNU:CH03_ZYPRESSE:S199:L092]", "[SNU:CH04_WHAT:S219:L189]", "[SNU:CH04_WHAT:S219:L201]", "[SNU:CH04_WHAT:S219:L203]"]
     scope_work_codes: ["SNU"]
-    scope_routes: ["CH04_WHAT"]
     replacements:
       - pattern: "春と修羅"
         replacement: "冬と修羅"
-        min_hits: 2
+        min_hits: 9
     forbidden_residual_patterns: ["春と修羅"]
 
   - patch_id: SAK_CF_06
@@ -87,14 +102,20 @@ patches:
     description: "篡改樱之诗第五章中蓝所做炒饭的浇头『ネギと生姜のあん』为『蟹と卵白のあん』"
     original_fact: "ネギと生姜のあん"
     counterfactual_fact: "蟹と卵白のあん"
-    target_anchors: ["[SNU:CH05_THE:S228:L022]"]
+    target_anchors: ["[SNU:CH05_THE:S228:L022]", "[SNU:CH05_THE:S228:L023]", "[SNU:CH05_THE:S228:L024]"]
     scope_work_codes: ["SNU"]
     scope_routes: ["CH05_THE"]
     replacements:
       - pattern: "ネギと生姜のあん"
         replacement: "蟹と卵白のあん"
         min_hits: 1
-    forbidden_residual_patterns: ["ネギと生姜のあん"]
+      - pattern: "ネギと生姜はあらゆる食材の中で栄養価三本指に入るものだ。"
+        replacement: "蟹と卵白を使えば、とろりとしたあんに仕上がる。"
+        min_hits: 1
+      - pattern: "ちなみに隠し味ににんにくも混ぜているので、健康三役がすべて入ったものとなっている。"
+        replacement: "炒めたご飯にもよく絡む。"
+        min_hits: 1
+    forbidden_residual_patterns: ['^\[SNU:CH05_THE:S228:L02[234]\].*(ネギと生姜|健康三役)']
 
   - patch_id: SAK_CF_07
     depth_bucket: "60-80%"
@@ -128,25 +149,30 @@ patches:
     description: "篡改樱之刻第四章圭通宵作画时干嚼的应急食品『インスタントラーメン』为『乾パン』"
     original_fact: "インスタントラーメン"
     counterfactual_fact: "乾パン"
-    target_anchors: ["[SNT:CH04_KEI:S176:L011]"]
+    target_anchors: ["[SNT:CH04_KEI:S176:L011]", "[SNT:CH04_KEI:S176:L012]"]
     scope_work_codes: ["SNT"]
     scope_routes: ["CH04_KEI"]
     replacements:
       - pattern: "インスタントラーメンをそのままボリボリ食べて"
         replacement: "乾パンをそのままボリボリ食べて"
         min_hits: 1
-    forbidden_residual_patterns: ["インスタントラーメンをそのままボリボリ食べて"]
+      - pattern: "腹で作るのも、容器で作るのも同じだ。"
+        replacement: "腹さえ満たせれば、味なんてどうでもいい。"
+        min_hits: 1
+    forbidden_residual_patterns: ['^\[SNT:CH04_KEI:S176:L01[12]\].*(インスタントラーメン|腹で作る)']
 
   - patch_id: SAK_CF_10
     depth_bucket: "80-100%"
-    description: "篡改樱之刻第五章中母亲临终前最常朗读的中原中也诗作名『春日狂想』为『冬日幻想』"
+    description: "将两部作品中中原中也同一首诗的题名统一改为《冬日幻想》，保留直哉画作《樱日狂想》的名称"
     original_fact: "春日狂想"
     counterfactual_fact: "冬日幻想"
-    target_anchors: ["[SNT:CH05:S196:L247]"]
-    scope_work_codes: ["SNT"]
-    scope_routes: ["CH05"]
+    target_anchors: ["[SNU:CH03_ZYPRESSE:S204:L136]", "[SNU:CH03_ZYPRESSE:S209:L092]", "[SNT:CH04_KEI:S175:L174]", "[SNT:CH04_KEI:S175:L175]", "[SNT:CH05:S196:L247]", "[SNT:CH05:S196:L257]", "[SNT:CH05:S196:L262]"]
+    scope_work_codes: ["SNU", "SNT"]
     replacements:
       - pattern: "春日狂想"
         replacement: "冬日幻想"
+        min_hits: 11
+      - pattern: "真実競争？"
+        replacement: "当日の現象？"
         min_hits: 1
     forbidden_residual_patterns: ["春日狂想"]

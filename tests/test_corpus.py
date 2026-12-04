@@ -8,6 +8,7 @@ import pytest
 import tiktoken
 
 from gal_bench.config import ROOT_DIR, load_registry
+from gal_bench.corpus.counterfactual import apply_cf_to_dataset
 from gal_bench.questions.validator import load_index, validate_suite_questions
 
 SUITES = ["mahoyo", "subahibi", "wa2", "sakura_duology"]
@@ -52,6 +53,31 @@ def test_counterfactual_audits_passed(suite_id: str, variant: str) -> None:
     orig = (ROOT_DIR / "datasets" / suite_id / f"corpus_pure_{variant}.txt").read_text(encoding="utf-8")
     cf = (ROOT_DIR / "datasets" / suite_id / f"corpus_pure_{variant}_cf.txt").read_text(encoding="utf-8")
     assert orig != cf
+    assert audit["tagged"]["passed"] is True
+    for mode in (audit, audit["tagged"]):
+        assert all(p["changed_target_anchors"] == sorted(p["target_anchors"]) for p in mode["patches"])
+
+
+def test_cf_audit_rejects_a_hit_outside_target(tmp_path) -> None:
+    patch = tmp_path / "patch.yaml"
+    patch.write_text(json.dumps({
+        "suite_id": "test",
+        "patches": [{
+            "patch_id": "CF_01", "depth_bucket": "0-20%", "description": "replace title",
+            "original_fact": "old", "counterfactual_fact": "new",
+            "target_anchors": ["[TST:R:S:L001]"],
+            "replacements": [{"pattern": "old", "replacement": "new"}],
+        }],
+    }), encoding="utf-8")
+    for mode, first in (("pure", "old"), ("tagged", "o<br/>ld")):
+        raw = f"[TST:R:S:L001] {first}\n[TST:R:S:L002] old\n"
+        (tmp_path / f"corpus_{mode}_sfw.txt").write_text(raw, encoding="utf-8")
+
+    audit = apply_cf_to_dataset(tmp_path, patch)
+
+    assert not audit["passed"]
+    assert audit["errors"] == ["[tagged] [CF_01] target anchor not changed: [TST:R:S:L001]"]
+    assert not (tmp_path / "corpus_pure_sfw_cf.txt").exists()
 
 
 @pytest.mark.parametrize("suite_id", SUITES)

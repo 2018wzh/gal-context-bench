@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from collections import Counter
 from pathlib import Path
 from typing import Any
 
 from gal_bench.corpus.builder import depth_bucket_for
 from gal_bench.questions.schema import QuestionItem
+from gal_bench.questions.tags import control_tags
 
 DEFAULT_QUOTA: dict[str, int] = {
     "T1_exact_retrieval": 10,
@@ -20,6 +22,7 @@ DEFAULT_QUOTA: dict[str, int] = {
 }
 
 ANCHOR_RE = re.compile(r"^\[([^:]+):([^:]+):([^:]+):L(\d+)\]$")
+CF_LINE_RE = re.compile(r"^(\[[^\]\r\n]+:L\d+\]) (.*)$", re.MULTILINE)
 
 
 def load_index(index_path: Path) -> dict[str, dict[str, Any]]:
@@ -59,10 +62,17 @@ def validate_suite_questions(
 
     items = load_questions(questions_path)
     idx_map = load_index(dataset_dir / f"index_{variant}.jsonl")
+    ordered = tuple(idx_map.values())
+    excerpt_starts = {
+        q.evidence_anchors[0] for q in items if q.track == "T5_context_localization"
+    }
+    positions = {row["anchor"]: i for i, row in enumerate(ordered)
+                 if row["anchor"] in excerpt_starts}
 
     cf_corpus_path = dataset_dir / f"corpus_pure_{variant}_cf.txt"
     cf_text = cf_corpus_path.read_text(encoding="utf-8") if cf_corpus_path.exists() else None
     orig_text = (dataset_dir / f"corpus_pure_{variant}.txt").read_text(encoding="utf-8")
+    cf_lines = dict(CF_LINE_RE.findall(cf_text)) if cf_text is not None else {}
 
     # 1. Unique IDs & track quotas
     id_counts = Counter(q.id for q in items)
@@ -78,6 +88,7 @@ def validate_suite_questions(
 
     # 2. Per-question integrity checks
     bucket_counts: Counter[str] = Counter()
+    option_keys: Counter[str] = Counter()
     for q in items:
         bucket_counts[q.depth_bucket] += 1
 
@@ -108,6 +119,11 @@ def validate_suite_questions(
                         f"[{q.id}] depth_bucket={q.depth_bucket} != anchor bucket {real_bucket}"
                     )
 
+        groups = q.ground_truth.answer_components
+        if groups and (q.track not in ("T1_exact_retrieval", "T4_counterfactual_faithfulness")
+                       or any(not group or any(not val.strip() for val in group) for group in groups)):
+            errors.append(f"[{q.id}] invalid answer_components")
+
         # Track-specific checks
         if q.track == "T1_exact_retrieval":
             if not q.ground_truth.accepted_values:
@@ -118,8 +134,16 @@ def validate_suite_questions(
         elif q.track == "T2_state_isolation":
             if not q.ground_truth.accepted_values:
                 errors.append(f"[{q.id}] T2 missing accepted_values")
-            if not q.trap_answers.cross_route_trap:
-                warnings.append(f"[{q.id}] T2 missing cross_route_trap")
+
+            keys = set(q.ground_truth.accepted_values) & set("ABCD")
+            if q.options is None or set(q.options) != set("ABCD") or len(keys) != 1:
+                errors.append(f"[{q.id}] T2 must provide A–D and one correct option letter")
+            else:
+                option_keys.update(keys)
+                if keys.intersection(q.trap_answers.cross_route_trap or []):
+                    errors.append(f"[{q.id}] T2 correct option cannot also be a route trap")
+                elif any(trap not in q.options for trap in q.trap_answers.cross_route_trap or []):
+                    errors.append(f"[{q.id}] T2 route traps must be option letters")
 
         elif q.track == "T3_long_range_foreshadowing":
             if len(q.ground_truth.required_anchors) < 2:
@@ -141,12 +165,13 @@ def validate_suite_questions(
             if not q.trap_answers.prior_memory_trap:
                 errors.append(f"[{q.id}] T4 missing prior_memory_trap")
             if cf_text is not None:
-                # Check that primary anchor line in CF text differs or contains new value
-                cf_line_hit = any(val in cf_text for val in q.ground_truth.accepted_values)
-                if not cf_line_hit:
-                    errors.append(
-                        f"[{q.id}] T4 accepted_values {q.ground_truth.accepted_values} not found in CF corpus"
-                    )
+                evidence = set(q.evidence_anchors) | set(q.ground_truth.required_anchors)
+                excerpts = [unicodedata.normalize("NFKC", cf_lines[anchor])
+                            for anchor in evidence if anchor in cf_lines]
+                for group in groups or [q.ground_truth.accepted_values]:
+                    values = [unicodedata.normalize("NFKC", value) for value in group if value]
+                    if not any(value in line for line in excerpts for value in values):
+                        errors.append(f"[{q.id}] T4 answer component {group} missing from CF evidence")
                 if q.trap_answers.prior_memory_trap:
                     orig_hit = any(val in orig_text for val in q.trap_answers.prior_memory_trap)
                     if not orig_hit:
@@ -168,6 +193,33 @@ def validate_suite_questions(
                 errors.append(
                     f"[{q.id}] T5 reference_translation count != source_lines count"
                 )
+            if primary in positions:
+                start = positions[primary]
+                span = ordered[start:start + len(src_lines)]
+                mode = "text_tagged" if q.is_tagged_mode else "text"
+                if len(span) != len(src_lines) or any(
+                    line != row[mode] and line != f"{row['speaker']}：{row[mode]}"
+                    for line, row in zip(src_lines, span)
+                ):
+                    errors.append(f"[{q.id}] T5 source_lines differ from the indexed excerpt")
+                for before, after in zip(span, span[1:]):
+                    if (before["work_code"], before["route_code"], before["scene_id"]) == (
+                        after["work_code"], after["route_code"], after["scene_id"]
+                    ) and after["line_no"] != before["line_no"] + 1:
+                        errors.append(f"[{q.id}] T5 excerpt crosses a missing or redacted line")
+                        break
+            source_tags = [control_tags(line) for line in src_lines]
+            required = [tag for line in source_tags for tag in line]
+            if q.ground_truth.required_tags != required:
+                errors.append(f"[{q.id}] T5 required_tags differ from the source tag sequence")
+            if q.ground_truth.reference_translation and source_tags != [
+                control_tags(line) for line in q.ground_truth.reference_translation
+            ]:
+                errors.append(f"[{q.id}] T5 reference must preserve tags on their source lines")
+
+    counts = [option_keys[k] for k in "ABCD"]
+    if sum(counts) >= 4 and max(counts) - min(counts) > 1:
+        errors.append(f"T2 correct options are imbalanced: {dict(sorted(option_keys.items()))}")
 
     # 3. Depth bucket uniformity check (all 5 buckets populated, each 10%..32% of suite)
     total_q = len(items)

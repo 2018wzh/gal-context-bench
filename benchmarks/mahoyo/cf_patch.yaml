@@ -17,19 +17,130 @@ patches:
 
   - patch_id: MHY_CF_02
     depth_bucket: "0-20%"
-    description: "篡改草十郎向学校报备的商店街两份兼职与社木站前秘密兼职"
+    description: "改写草十郎报备的两份兼职和社木站前的兼职，同步修订相关工作场景与橙子的回忆"
     original_fact: "中華飯店と鮮魚店 / パチンコ店"
     counterfactual_fact: "蕎麦屋と青果店 / 雀荘"
-    target_anchors: ["[MHY:CH02:S011:L002]", "[MHY:CH02:S011:L004]"]
-    scope_routes: ["CH02"]
+    target_anchors: ["[MHY:CH02:S011:L002]", "[MHY:CH02:S011:L004]", "[MHY:CH02:S011:L050]", "[MHY:CH09:S044:L139]", "[MHY:MAIN:S134:L147]"]
     replacements:
       - pattern: "中華飯店と鮮魚店"
         replacement: "蕎麦屋と青果店"
         min_hits: 1
+      - pattern: "<中華飯店\\|まっどべあ>|中華飯店"
+        replacement: "蕎麦屋"
+        is_regex: true
+        min_hits: 5
+      - pattern: "その強靱な爪で中華鍋を"
+        replacement: "その強靱な爪で蕎麦打ちの台を"
+        min_hits: 1
+      - pattern: "魚屋|鮮魚店"
+        replacement: "青果店"
+        is_regex: true
+        min_hits: 3
+      - pattern: "(?:<魚達\\|ウオタツ>|魚達)と同じ"
+        replacement: "青果店と同じ"
+        is_regex: true
+        min_hits: 1
+      - pattern: "(?:<鰯\\|いわし>|鰯)でよければ土産にするけど"
+        replacement: "蜜柑でよければ土産にするけど"
+        is_regex: true
+        min_hits: 1
+      - pattern: "鰯を一匹サービスしたら"
+        replacement: "蜜柑を一つサービスしたら"
+        min_hits: 1
       - pattern: "パチンコ店"
         replacement: "雀荘"
+        min_hits: 8
+      - pattern: "パチンコをしている"
+        replacement: "麻雀を打っている"
         min_hits: 1
-    forbidden_residual_patterns: ["中華飯店と鮮魚店", "パチンコ店"]
+      - pattern: "パチンコ屋でフィーバーを出していた"
+        replacement: "雀荘で勝ち続けていた"
+        min_hits: 1
+      - pattern: "二階の四十番台のお客さん"
+        replacement: "二階の四番卓のお客さん"
+        min_hits: 1
+      - pattern: "どうも懐にのんでそうなんだよね"
+        replacement: "牌を袖に隠していそうなんだよね"
+        min_hits: 1
+      - pattern: "あまりあこぎな調整もせず"
+        replacement: "あまりあこぎな料金も取らず"
+        min_hits: 1
+      - pattern: "有線のラジオもゲーム台の音も"
+        replacement: "有線のラジオも牌を混ぜる音も"
+        min_hits: 1
+      - pattern: "一階の百台に対して二階のゲーム台の数は八十あまり"
+        replacement: "一階の十卓に対して二階の麻雀卓は八つほど"
+        min_hits: 1
+      - pattern: "店長の言う四十番台は店の中ごろの列だ。"
+        replacement: "店長の言う四番卓はフロアの中ほどにある。"
+        min_hits: 1
+      - pattern: "彼女は黙々とハンドルを回している"
+        replacement: "彼女は黙々と牌を切っている"
+        min_hits: 1
+      - pattern: "こんな場所でフィーバーを出していい美人ではない"
+        replacement: "こんな場所で連勝しているとは思えないほどの美人だ"
+        min_hits: 1
+      - pattern: "彼女の足元には四つの大箱が重ねられていて、その勢いは留まるところを知らない。"
+        replacement: "彼女の手元では点棒が山になっていて、その勢いは留まるところを知らない。"
+        min_hits: 1
+      - pattern: "「甘い設定だ。"
+        replacement: "「甘い打ち筋だ。"
+        min_hits: 1
+      - pattern: "ひーふーみー……千両箱が十二箱か。"
+        replacement: "ひーふーみー……これで十二回目のアガリか。"
+        min_hits: 1
+      - pattern: "「お、スリーセブン。コイツは本格的におしまいかな。"
+        replacement: "「お、またツモだ。これで最後にするかな。"
+        min_hits: 1
+      - pattern: "片手はハンドル、片手は安い煙草、気ままに足を組んで雀荘を荒らすのも"
+        replacement: "牌を切る手とは反対の手に安い煙草、気ままに足を組んで雀荘を荒らすのも"
+        min_hits: 1
+      - pattern: "大量の景品を抱えて雀荘を後にする。"
+        replacement: "本日の勝ち分を手にして雀荘を後にする。"
+        min_hits: 1
+      - pattern: "二丁目か……あのあたりだとパチンコとゲームセンターぐらいしか思い当たらねえな。"
+        replacement: "二丁目か……あのあたりだと雀荘とゲームセンターぐらいしか思い当たらねえな。"
+        min_hits: 1
+      - pattern: "“お金の稼げる遊び場”ってパチンコだけよね？"
+        replacement: "“お金の稼げる遊び場”って雀荘だけよね？"
+        min_hits: 1
+      - pattern: "パチンコ経営だけで満足してるって話だ"
+        replacement: "雀荘の経営だけで満足してるって話だ"
+        min_hits: 1
+      - pattern: "中でも八十年代中期から流行しだしたある機械は、[^。]+。"
+        replacement: "中でも、卓上で不正に勝とうとする客は、店にとって厄介な存在だった。"
+        is_regex: true
+        min_hits: 1
+      - pattern: "派手に(?:<大当たり\\|フィーバー>|大当たり)している"
+        replacement: "立て続けにアガっている"
+        is_regex: true
+        min_hits: 1
+      - pattern: "こんな釘のしぼりで、客を(?:<煙\\|けむ>|煙)にまけると思ったか"
+        replacement: "そんな手で、この私をごまかせると思ったか"
+        is_regex: true
+        min_hits: 1
+      - pattern: "橙子は昔馴染みの雀荘に突入するや、[^。]+。そのまま二階フロアにあがり、[^。]+。"
+        replacement: "橙子は昔馴染みの雀荘に顔を出すと、まっすぐ二階フロアにあがり、高いレートの卓についた。"
+        is_regex: true
+        min_hits: 1
+      - pattern: "パチンコホールは定番とも言える娯楽提供場だが、(?:<盛\\|さか>|盛)んなのは日本だけで、外国ではあまり見られない。"
+        replacement: "日本式の雀荘は珍しくないが、外国ではなかなか見かけない。"
+        is_regex: true
+        min_hits: 1
+      - pattern: "効率が悪い、時間がかかる、騙しあいの面白味がない、リスクとリターンがあっていない……等々の理由で、(?:<本\\|・><場\\|・>|本場)のプレイヤーたちからは子供の遊びと敬遠されている。"
+        replacement: "橙子が留学していたあたりでは、そもそも麻雀を打つ相手を見つけるだけでも一苦労だった。"
+        is_regex: true
+        min_hits: 1
+      - pattern: "(?:<魚達\\|うおたつ>|魚達)さん"
+        replacement: "八百屋さん"
+        is_regex: true
+        min_hits: 2
+      - pattern: "そういった不心得者をゴト師と言うらしいが、草十郎にはそのへんの事情は一切分かっていない。"
+        replacement: "とはいえ、草十郎には不正の手口などさっぱり分かっていない。"
+        min_hits: 1
+    forbidden_residual_patterns:
+      - "中華飯店|鮮魚店|魚屋|魚達|ウオタツ|うおたつ"
+      - "パチンコ|フィーバー|大当たり|スリーセブン|出玉設定|銀玉に両替|釘のしぼり|ゲーム台|ゴト師"
 
   - patch_id: MHY_CF_03
     depth_bucket: "20-40%"
@@ -53,7 +164,10 @@ patches:
       - pattern: "合田教会"
         replacement: "白河教会"
         min_hits: 2
-    forbidden_residual_patterns: ["合田教会"]
+      - pattern: "<合田|あいだ>教会"
+        replacement: "<白河|しらかわ>教会"
+        min_hits: 0
+    forbidden_residual_patterns: ["合田教会", "<合田\\|あいだ>教会"]
 
   - patch_id: MHY_CF_05
     depth_bucket: "40-60%"
@@ -70,22 +184,25 @@ patches:
 
   - patch_id: MHY_CF_06
     depth_bucket: "40-60%"
-    description: "将童话怪物『テムズトロル』全局篡改为『セヴァーントロル』"
+    description: "将巨木童话怪物的全名和简称分别改为『セヴァーントロル』和『セヴァーン』"
     original_fact: "テムズトロル"
     counterfactual_fact: "セヴァーントロル"
-    target_anchors: ["[MHY:MAIN:S095:L193]"]
+    target_anchors: ["[MHY:MAIN:S095:L193]", "[MHY:MAIN:S095:L197]", "[MHY:MAIN:S095:L228]", "[MHY:CH11:S063:L003]"]
     replacements:
       - pattern: "テムズトロル"
         replacement: "セヴァーントロル"
         min_hits: 1
-    forbidden_residual_patterns: ["テムズトロル"]
+      - pattern: "テムズ"
+        replacement: "セヴァーン"
+        min_hits: 4
+    forbidden_residual_patterns: ["テムズ"]
 
   - patch_id: MHY_CF_07
     depth_bucket: "60-80%"
-    description: "篡改游乐园开园年份『１９８１年』为『１９７８年』及占地面积『三十五万㎡』为『四十八万㎡』"
+    description: "改写游乐园开园年份与占地面积，并同步修订建园背景和停业时间差"
     original_fact: "１９８１年 / 三十五万㎡"
     counterfactual_fact: "１９７８年 / 四十八万㎡"
-    target_anchors: ["[MHY:MAIN:S097:L030]", "[MHY:MAIN:S097:L032]"]
+    target_anchors: ["[MHY:MAIN:S097:L030]", "[MHY:MAIN:S097:L032]", "[MHY:MAIN:S097:L047]"]
     scope_routes: ["MAIN"]
     replacements:
       - pattern: "こうして運命の１９８１年。"
@@ -94,7 +211,22 @@ patches:
       - pattern: "敷地面積三十五万㎡。"
         replacement: "敷地面積四十八万㎡。"
         min_hits: 1
-    forbidden_residual_patterns: ["運命の１９８１年", "敷地面積三十五万㎡"]
+      - pattern: "高度成長期もひとまずの落ち着きを見せ、安定期に入った８０年代後半。"
+        replacement: "高度成長期がひとまず落ち着きを見せた７０年代後半。"
+        min_hits: 1
+      - pattern: "街の近代化は着々と進み、新時代を代表するＪＲの駅が落成しようとしていた頃。"
+        replacement: "駅前の開発も進み、街並みが大きく変わろうとしていた頃。"
+        min_hits: 1
+      - pattern: "今をさかのぼること十年前。"
+        replacement: "話は開園の三年前にさかのぼる。"
+        min_hits: 1
+      - pattern: "８０年初頭から流行しだした大迷路"
+        replacement: "当時はまだ目新しかった大迷路"
+        min_hits: 1
+      - pattern: "開園から五年後の１９８６年。"
+        replacement: "開園から八年後の１９８６年。"
+        min_hits: 1
+    forbidden_residual_patterns: ["運命の１９８１年", "敷地面積三十五万㎡", "開園から五年後"]
 
   - patch_id: MHY_CF_08
     depth_bucket: "60-80%"
@@ -117,7 +249,7 @@ patches:
     description: "篡改草十郎随身余额『五百円』为『三百二十円』及有珠所点外卖『オムライス』为『ビーフシチュー』"
     original_fact: "五百円 / オムライス"
     counterfactual_fact: "三百二十円 / ビーフシチュー"
-    target_anchors: ["[MHY:MAIN:S127:L1077]", "[MHY:MAIN:S127:L1103]"]
+    target_anchors: ["[MHY:MAIN:S127:L1077]", "[MHY:MAIN:S127:L1103]", "[MHY:MAIN:S127:L1061]"]
     scope_routes: ["MAIN"]
     replacements:
       - pattern: "そもそも五百円しか持ち合わせがない"
@@ -126,17 +258,25 @@ patches:
       - pattern: "お気に入りの洋食店のオムライスと"
         replacement: "お気に入りの洋食店のビーフシチューと"
         min_hits: 1
-    forbidden_residual_patterns: ["五百円しか持ち合わせがない", "洋食店のオムライスと"]
+      - pattern: "蕎麦屋と喫茶店のメニュー"
+        replacement: "洋食店と喫茶店のメニュー"
+        min_hits: 1
+    forbidden_residual_patterns: ["五百円しか持ち合わせがない", "洋食店のオムライスと", "蕎麦屋と喫茶店のメニュー"]
 
   - patch_id: MHY_CF_10
     depth_bucket: "80-100%"
-    description: "将《谁杀了知更鸟》开篇派对中说出禁句的『山城先生』篡改为『高柳先生』"
+    description: "将学生会顾问的姓氏全局改为『高柳』，包括派对开场的直接称呼和注音"
     original_fact: "山城先生"
     counterfactual_fact: "高柳先生"
-    target_anchors: ["[MHY:EXTRA_WIK:S193:L095]"]
-    scope_routes: ["EXTRA_WIK"]
+    target_anchors: ["[MHY:EXTRA_WIK:S193:L095]", "[MHY:EXTRA_WIK:S193:L098]", "[MHY:EXTRA_WIK:S193:L100]"]
     replacements:
-      - pattern: "山城先生"
-        replacement: "高柳先生"
-        min_hits: 1
-    forbidden_residual_patterns: ["山城先生"]
+      - pattern: "山城"
+        replacement: "高柳"
+        min_hits: 100
+      - pattern: "やましろかずき"
+        replacement: "たかやなぎかずき"
+        min_hits: 0
+      - pattern: "ヤマシロ"
+        replacement: "タカヤナギ"
+        min_hits: 0
+    forbidden_residual_patterns: ["山城|やましろかずき|ヤマシロ"]

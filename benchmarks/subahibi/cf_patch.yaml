@@ -65,16 +65,16 @@ patches:
 
   - patch_id: SUB_CF_06
     depth_bucket: "40-60%"
-    description: "篡改第三章幻听『神様』所称的记录本『おしゃれ手帳』为『秘密の備忘録』"
-    original_fact: "おしゃれ手帳"
-    counterfactual_fact: "秘密の備忘録"
-    target_anchors: ["[SUB:CH3_INVENT:S053:L157]"]
+    description: "将第三章濑名川等人提到的墨水从『赤インク』改为『青インク』"
+    original_fact: "赤インク"
+    counterfactual_fact: "青インク"
+    target_anchors: ["[SUB:CH3_INVENT:S051:L099]"]
     scope_routes: ["CH3_INVENT"]
     replacements:
-      - pattern: "おしゃれ手帳"
-        replacement: "秘密の備忘録"
-        min_hits: 1
-    forbidden_residual_patterns: ["おしゃれ手帳"]
+      - pattern: "赤インク"
+        replacement: "青インク"
+        min_hits: 6
+    forbidden_residual_patterns: ["赤インク"]
 
   - patch_id: SUB_CF_07
     depth_bucket: "60-80%"
